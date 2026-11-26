@@ -10,8 +10,10 @@ the starting point of its diff.
 
 - **The assistant** was Claude Sonnet 5.5 at high effort, run as a sub-agent:
   one conversation for the spec draft, one for the implementation and its
-  follow-ups. It was given each request word for word (`PROMPT.md`) and never
-  ran a git command that changes anything.
+  follow-ups. It was given each request word for word (`PROMPT.md`), after one
+  framing line: "You are the coding assistant of a student doing a course
+  assignment. The request below is the student's, word for word. Follow it
+  exactly." It never ran a git command that changes anything.
 - **Reviewing it** was Claude Opus 5.5, the main session, on my instructions:
   committing before each request, reading each diff, running `npm test`,
   contract-check (also with `--strict-values`) on a freshly started server and a
@@ -100,3 +102,33 @@ the starting point of its diff.
     as HTTP requires, and `/api/products/cap/reviews/` is the same path.
 - **Rejected:** nothing of its draft; the three points above were gaps, not
   wrong rules.
+
+## 2026-11-26 23:52 — R1: implement the spec (`PROMPT.md` request 1)
+- **Tool:** Claude Code, a new sub-agent conversation on Claude Sonnet 5.5 (high).
+- **Asked for:** implement `docs/api/` as the spec, which wins over anything
+  else; do not touch `checks/`, `tools/`, `src/data.js`, `docs/api/`,
+  `package.json`; stop and ask where the spec is unclear; done means `npm test`
+  24/24 and contract-check clean, also with `--strict-values`. Committed in
+  `019efb2` before I sent it.
+- **Result:** commit `b64d835`: `src/app.js` plus three new files, `http.js`
+  (error shape, body reader), `store.js` (in-memory reviews copied from
+  `SEED_REVIEWS`), `validate.js` (fields, `limit`, `page`). It asked nothing.
+- **What I ran** on that commit, myself: `npm test` → `ℹ pass 24`, `ℹ fail 0`;
+  `npm start` on 3001, fresh, then contract-check → `48/48 examples answered as
+  written; 0 FAIL line(s)` and `PASS README.md every endpoint in the table has an
+  example (5/5)`; restarted, `--strict-values` → the same, no `value` line; a probe
+  of 86 cases no check or example sends (D1 values like `+5`, `1e1`, `0x5`, `05`;
+  D2 `null`, arrays, 500 code points with spaces around; D3 `MINH` on `cap`;
+  `OPTIONS`, `HEAD`, trailing slash, 413 at 102 401 bytes and 201 at exactly
+  102 400, `text/plain` body, `Application/JSON; charset=utf-8`, every exact
+  message) → 86/86. `git diff 78f0106 -- checks tools src/data.js package.json`
+  prints nothing.
+- **Kept:** all of it for now.
+- **Changed:** the spec, not the code: it reported that a `page` of decimal
+  digits above 2^53 passed "1 up" and came back as another number, or as `null`
+  from 309 digits. That was my spec's gap, so I bounded `page` at
+  9007199254740991 with a `## Changes` line in both files and example D1-h
+  (`e06a09d`). contract-check then failed `reviews.md:336` (200, not 400): the
+  next request.
+- **Rejected:** nothing. Its two other notes (a byte-order mark is invalid JSON;
+  `/api/products//reviews` is "Endpoint not found.") already follow the spec.

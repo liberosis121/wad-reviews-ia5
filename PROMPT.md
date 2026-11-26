@@ -55,3 +55,13 @@ and do not pick what is easiest to build.
 When you are done, tell me which files you wrote, how each rule of *The order
 of the checks* is enforced in the code, and the output of the last lines of
 the three runs.
+
+## Request 2 — `page` past 9007199254740991
+
+contract-check on a fresh server, `reviews.md:336` (Example D1-h, new in the spec
+commit `e06a09d`, see `## Changes` of both files):
+`GET /api/products/cap/reviews?page=9007199254740992` answers `200` with a list;
+the spec now says `page` is a whole number from 1 to 9007199254740991
+(`reviews.md` request table and *Messages*, README D1), so it must answer
+`400 VALIDATION` with `fields.page` `Must be a whole number from 1 up.` — this is
+the "huge `page`" case you reported. Same *Done means* as request 1.
