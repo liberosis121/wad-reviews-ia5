@@ -193,10 +193,12 @@ Each decision is one sentence; the example it names is in `reviews.md`.
 
 ## Changes
 
-- 2026-11-27 — D1: `page` now has an upper bound, 9007199254740991 (the
+- 2026-11-26 — D1: `page` now has an upper bound, 9007199254740991 (the
   largest whole number a JSON number holds exactly). Before, "1 up" let
   `?page=99999999999999999999` through, and the server answered a `page` that
   was not the one asked for (precision lost) or `null` (309 digits or more),
   breaking the four-field list answer. Found by the assistant in request 1;
   example D1-h in `reviews.md` shows it.
+- 2026-11-26 — the date of the line above first said 2026-11-27 by mistake;
+  corrected to the day of its commit, `e06a09d`. No rule changed.
 

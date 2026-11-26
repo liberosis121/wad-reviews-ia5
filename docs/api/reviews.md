@@ -1193,8 +1193,10 @@ Content-Type: application/json
 
 ## Changes
 
-- 2026-11-27 — `page`: limits and the *Messages* row now say from 1 to
+- 2026-11-26 — `page`: limits and the *Messages* row now say from 1 to
   9007199254740991, and example D1-h (`?page=9007199254740992` → `400`) is
   new. Before, a `page` past what a JSON number holds exactly was valid and
   the answer's `page` was wrong or `null`. Found by the assistant in request 1.
+- 2026-11-26 — the date of the line above first said 2026-11-27 by mistake;
+  corrected to the day of its commit, `e06a09d`. No rule changed.
 
