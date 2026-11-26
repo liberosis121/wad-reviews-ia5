@@ -63,6 +63,6 @@ export function validateListQuery(url) {
   const params = new URLSearchParams(q < 0 ? '' : url.slice(q + 1));
   const fields = {};
   const limit = readCount(params, 'limit', 1, 50, 10, LIMIT_MESSAGE, fields);
-  const page = readCount(params, 'page', 1, Infinity, 1, PAGE_MESSAGE, fields);
+  const page = readCount(params, 'page', 1, Number.MAX_SAFE_INTEGER, 1, PAGE_MESSAGE, fields); // 9007199254740991
   return { fields, value: { limit, page } };
 }
