@@ -103,7 +103,7 @@ the starting point of its diff.
 - **Rejected:** nothing of its draft; the three points above were gaps, not
   wrong rules.
 
-## 2026-11-26 23:52 — R1: implement the spec (`PROMPT.md` request 1)
+## 2026-11-26 23:43 — R1: implement the spec (`PROMPT.md` request 1)
 - **Tool:** Claude Code, a new sub-agent conversation on Claude Sonnet 5.5 (high).
 - **Asked for:** implement `docs/api/` as the spec, which wins over anything
   else; do not touch `checks/`, `tools/`, `src/data.js`, `docs/api/`,
@@ -132,3 +132,41 @@ the starting point of its diff.
   next request.
 - **Rejected:** nothing. Its two other notes (a byte-order mark is invalid JSON;
   `/api/products//reviews` is "Endpoint not found.") already follow the spec.
+
+## 2026-11-26 23:48 — R2: `page` past 9007199254740991 (`PROMPT.md` request 2)
+- **Tool:** Claude Code, the same sub-agent conversation as R1 (Sonnet 5.5, high).
+- **Asked for:** one paragraph: contract-check `reviews.md:336` (Example D1-h)
+  answers `200` with a list where the spec now says `400 VALIDATION` with
+  `fields.page`. Committed in `5910a50` before I sent it.
+- **Result:** commit `a7ac625`, one line of `src/validate.js`: the `page`
+  maximum went from `Infinity` to `Number.MAX_SAFE_INTEGER`.
+- **What I ran:** `npm test` → 24/24; fresh `npm start`, contract-check →
+  `49/49 examples answered as written; 0 FAIL line(s)`, 5/5 endpoints; again
+  with `--strict-values` → the same; the probe, now 92 cases with
+  `page=9007199254740991` (200), `9007199254740992` and 400 digits (400) →
+  92/92.
+- **Kept:** the change as it came.
+- **Changed:** nothing in the code. My own slip: the two `## Changes` lines of
+  `e06a09d` were dated 2026-11-27, the commit is 2026-11-26; corrected with a
+  line saying so (`spec: correct the date…`).
+- **Rejected:** —
+
+## 2026-11-26 — final review (no request sent)
+- **Tool:** Claude Code (Opus 5.5, main session), reading only.
+- **Read:** all of `src/` against *The order of the checks*: `readBody` is the
+  first middleware (check 1), `dispatch` matches only the five rows (2),
+  `requireProduct` / `hasReview` open each handler (3), `validateReview` and
+  `validateListQuery` collect every invalid field (4), `hasAuthor` comes last
+  (5). `store.js` copies `SEED_REVIEWS` and never mutates `src/data.js`.
+- **Considered and rejected — asking for a rewrite on Express's own router and
+  `express.json()`.** The assistant wrote its own small router and body reader.
+  I weighed asking for `app.get`/`app.post`/`app.delete` and `express.json()`
+  instead, the way session 9 shows it, but two cases of my spec would then need
+  extra code to stay true: `express.json()` answers `415` to a JSON body with a
+  non-UTF charset, where the spec ignores `charset`, and Express's router fails
+  on a path with a bad `%` escape (`/api/products/%ZZ/reviews`), where the
+  spec says `404 Product not found.`. Both are in the probe and pass now. The
+  hand-written reader follows README *Body* rule by rule and I can explain each
+  line, so I kept it and sent no request.
+- **Evidence kept in the repository:** `evidence/probe.mjs` (the 92 cases) and
+  `evidence/runs.md` (the output of the final runs).
