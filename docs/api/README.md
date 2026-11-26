@@ -162,13 +162,14 @@ product answers `400`, not `409`.
 Each decision is one sentence; the example it names is in `reviews.md`.
 
 - **D1.** `limit` is a whole number from 1 to 50 and `page` a whole number
-  from 1 up, each written as decimal digits only, so any other value (`0`,
-  `-1`, `abc`, `2.5`, `100`, an empty value, the parameter given twice) answers
-  `400 VALIDATION` with a message in `fields.limit` and/or `fields.page` for
-  each one that is wrong, with no fallback value, and a missing parameter
-  takes its default (`limit` 10, `page` 1). Shown by *Example D1-a*,
-  *Example D1-b*, *Example D1-c*, *Example D1-d*, *Example D1-e*,
-  *Example D1-f* (invalid values) and *Example D1-g* (a missing parameter).
+  from 1 to 9007199254740991, each written as decimal digits only, so any
+  other value (`0`, `-1`, `abc`, `2.5`, `100`, `9007199254740992`, an empty
+  value, the parameter given twice) answers `400 VALIDATION` with a message in
+  `fields.limit` and/or `fields.page` for each one that is wrong, with no
+  fallback value, and a missing parameter takes its default (`limit` 10,
+  `page` 1). Shown by *Example D1-a*, *Example D1-b*, *Example D1-c*,
+  *Example D1-d*, *Example D1-e*, *Example D1-f*, *Example D1-h* (invalid
+  values) and *Example D1-g* (a missing parameter).
 - **D2.** `text` is optional, a missing `text` is stored as `""`, an empty
   `text` is valid, spaces at the start and the end of `text` are removed before
   it is measured (at most 500 characters) and stored, and a `text` that is
@@ -191,4 +192,11 @@ Each decision is one sentence; the example it names is in `reviews.md`.
   product) and *Example D5-b* (malformed JSON, unknown product).
 
 ## Changes
+
+- 2026-11-27 — D1: `page` now has an upper bound, 9007199254740991 (the
+  largest whole number a JSON number holds exactly). Before, "1 up" let
+  `?page=99999999999999999999` through, and the server answered a `page` that
+  was not the one asked for (precision lost) or `null` (309 digits or more),
+  breaking the four-field list answer. Found by the assistant in request 1;
+  example D1-h in `reviews.md` shows it.
 

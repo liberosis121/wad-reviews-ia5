@@ -73,7 +73,7 @@ The reviews of one product, newest first, a page at a time.
 |---|---|---|---|---|
 | `id` (path) | string | yes | one of the eight product ids, case-sensitive | — |
 | `limit` (query) | whole number | no | decimal digits only, from 1 to 50; the parameter is given once | `10` |
-| `page` (query) | whole number | no | decimal digits only, 1 or more; the parameter is given once | `1` |
+| `page` (query) | whole number | no | decimal digits only, from 1 to 9007199254740991 (the largest whole number a JSON number holds exactly); the parameter is given once | `1` |
 
 - A `limit` or `page` that is not written as decimal digits only (a sign, a
   decimal point, an exponent, letters, spaces) is invalid. A value that has
@@ -101,7 +101,7 @@ The answer `200` has exactly these four fields:
 | Field | Invalid when | `fields` message |
 |---|---|---|
 | `limit` | not a whole number from 1 to 50 written as decimal digits only; empty; given twice | `Must be a whole number from 1 to 50.` |
-| `page` | not a whole number of 1 or more written as decimal digits only; empty; given twice | `Must be a whole number from 1 up.` |
+| `page` | not a whole number from 1 to 9007199254740991 written as decimal digits only; empty; given twice | `Must be a whole number from 1 up.` |
 
 The `message` of the error is `The query has invalid parameters.`; `fields`
 has an entry for each of the two that is invalid and none for the other.
@@ -319,6 +319,22 @@ Content-Type: application/json
 
 ```http
 GET /api/products/cap/reviews?page=1&page=2
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "The query has invalid parameters.", "fields": {"page": "Must be a whole number from 1 up."}}}
+```
+
+#### Example D1-h
+
+`page` above 9007199254740991 is out of range: `400`, not a page whose number
+the answer cannot hold.
+
+```http
+GET /api/products/cap/reviews?page=9007199254740992
 ```
 
 ```http
@@ -1176,4 +1192,9 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-27 — `page`: limits and the *Messages* row now say from 1 to
+  9007199254740991, and example D1-h (`?page=9007199254740992` → `400`) is
+  new. Before, a `page` past what a JSON number holds exactly was valid and
+  the answer's `page` was wrong or `null`. Found by the assistant in request 1.
 
