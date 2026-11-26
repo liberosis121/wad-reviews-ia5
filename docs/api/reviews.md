@@ -43,7 +43,7 @@ Tells that the server is up.
 |---|---|---|
 | 200 | — | always: the body is `{"ok": true}` |
 | 400 | `INVALID_JSON` | the request carries a body of `Content-Type: application/json` that is not valid JSON or not an object (no example: a `GET` has no body) |
-| 413 | `PAYLOAD_TOO_LARGE` | the request carries a body of more than 102 400 bytes (no example: see the last section) |
+| 413 | `PAYLOAD_TOO_LARGE` | the request carries a body of `Content-Type: application/json` of more than 102 400 bytes (no example: see the last section) |
 | 500 | `INTERNAL` | an unexpected error (no example: see the last section) |
 
 ### Examples
@@ -83,7 +83,9 @@ The reviews of one product, newest first, a page at a time.
   values are valid. An empty value (`?limit=`) is invalid. A parameter that is
   not in the query is missing, not invalid: it takes its default.
 - No fallback: an invalid `limit` or `page` is never replaced by a default.
-- Other query parameters are ignored. A request body is ignored.
+- Other query parameters are ignored. The content of a request body is
+  ignored; a malformed JSON body still answers `400 INVALID_JSON` (see *Body*
+  in [`README.md`](README.md)), because the body is read before the route.
 
 The answer `200` has exactly these four fields:
 
@@ -112,7 +114,7 @@ has an entry for each of the two that is invalid and none for the other.
 | 400 | `VALIDATION` | the product exists and `limit` and/or `page` is invalid; `fields.limit` and/or `fields.page` |
 | 400 | `INVALID_JSON` | the request carries a body of `Content-Type: application/json` that is not valid JSON or not an object (no example: a `GET` has no body) |
 | 404 | `NOT_FOUND` | the product id is not one of the eight, checked before `limit` and `page`; message `Product not found.` |
-| 413 | `PAYLOAD_TOO_LARGE` | the request carries a body of more than 102 400 bytes (no example: see the last section) |
+| 413 | `PAYLOAD_TOO_LARGE` | the request carries a body of `Content-Type: application/json` of more than 102 400 bytes (no example: see the last section) |
 | 500 | `INTERNAL` | an unexpected error (no example: see the last section) |
 
 ### Examples
@@ -410,7 +412,7 @@ A missing `text` and an empty `text` are not invalid.
 | 400 | `INVALID_JSON` | the body has `Content-Type: application/json` and is not valid JSON, or its top level is not an object (`[]`, `"x"`, `5`, `null`); this wins over every answer below it, also for an unknown product |
 | 404 | `NOT_FOUND` | the product id is not one of the eight, even when the body is invalid; message `Product not found.` |
 | 409 | `CONFLICT` | the fields are valid and the author already has a review of this product; nothing is created |
-| 413 | `PAYLOAD_TOO_LARGE` | the body is more than 102 400 bytes (no example that can be sent: see the last section) |
+| 413 | `PAYLOAD_TOO_LARGE` | the body has `Content-Type: application/json` and is more than 102 400 bytes (no example that can be sent: see the last section) |
 | 500 | `INTERNAL` | an unexpected error (no example: see the last section) |
 
 ### Examples
@@ -779,7 +781,9 @@ How many reviews a product has, and their average.
 |---|---|---|---|---|
 | `id` (path) | string | yes | one of the eight product ids, case-sensitive | — |
 
-Any query parameter is ignored. A request body is ignored.
+Any query parameter is ignored. The content of a request body is ignored; a
+malformed JSON body still answers `400 INVALID_JSON` (see *Body* in
+[`README.md`](README.md)), because the body is read before the route.
 
 The answer `200` has exactly these three fields:
 
@@ -798,7 +802,7 @@ Both are computed from the reviews the server holds at the time of the request.
 | 200 | — | the product exists; `{"productId": …, "count": …, "average": …}` |
 | 400 | `INVALID_JSON` | the request carries a body of `Content-Type: application/json` that is not valid JSON or not an object (no example: a `GET` has no body) |
 | 404 | `NOT_FOUND` | the product id is not one of the eight; message `Product not found.` |
-| 413 | `PAYLOAD_TOO_LARGE` | the request carries a body of more than 102 400 bytes (no example: see the last section) |
+| 413 | `PAYLOAD_TOO_LARGE` | the request carries a body of `Content-Type: application/json` of more than 102 400 bytes (no example: see the last section) |
 | 500 | `INTERNAL` | an unexpected error (no example: see the last section) |
 
 ### Examples
@@ -903,7 +907,7 @@ again. Its id is never given to another review.
 | 204 | — | the review existed and is removed; no body, and no `Content-Type` |
 | 400 | `INVALID_JSON` | the request has a body of `Content-Type: application/json` that is not valid JSON or not an object; nothing is deleted |
 | 404 | `NOT_FOUND` | no review has this id: it never existed, or it was deleted; message `Review not found.` |
-| 413 | `PAYLOAD_TOO_LARGE` | the request has a body of more than 102 400 bytes (no example: see the last section) |
+| 413 | `PAYLOAD_TOO_LARGE` | the request has a body of `Content-Type: application/json` of more than 102 400 bytes (no example: see the last section) |
 | 500 | `INTERNAL` | an unexpected error (no example: see the last section) |
 
 ### Examples
@@ -1124,10 +1128,26 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Endpoint not found."}}
 ```
 
+#### Example no-endpoint-e
+
+`OPTIONS` is not a method of the table: `404`, not a list of allowed methods.
+
+```text
+OPTIONS /api/products/cap/reviews
+```
+
+```text
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Endpoint not found."}}
+```
+
 #### Example too-large
 
-A body of more than 102 400 bytes (100 kB) answers `413` before anything else
-is checked. The body is not written out here.
+A body of `Content-Type: application/json` of more than 102 400 bytes (100 kB)
+answers `413` before anything else is checked. The body is not written out
+here.
 
 ```text
 POST /api/products/cap/reviews

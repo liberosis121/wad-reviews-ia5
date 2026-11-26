@@ -72,15 +72,21 @@ A review has exactly these six fields, in this order, and no other field:
   - Any other body of `Content-Type: application/json` is parsed. When it is
     not valid JSON, or when its top level is not an object (`[]`, `"x"`, `5`,
     `null`), the answer is `400 INVALID_JSON`.
-  - A body of more than 102 400 bytes (100 kB), of any `Content-Type`, answers
-    `413 PAYLOAD_TOO_LARGE` in the error shape; this is decided before the body
-    is parsed.
+  - A body of `Content-Type: application/json` of more than 102 400 bytes
+    (100 kB) answers `413 PAYLOAD_TOO_LARGE` in the error shape; this is
+    decided before the body is parsed. A body of another `Content-Type` is not
+    read, so its size does not matter.
   - In a `POST` body, a field other than `author`, `rating` and `text` — an
     `id`, a `createdAt`, an `average`, anything — is ignored: it is not stored
     and not in the answer.
 - **Unknown paths.** Any method and path that is not a row of the endpoint
   table answers `404 NOT_FOUND`, under `/api` or not (`GET /api/nope`,
   `GET /nope`, `PUT /api/products/cap/reviews`, `GET /api/reviews/r1`).
+  `OPTIONS` is such a method too: it answers `404 NOT_FOUND`, never a list of
+  allowed methods. `HEAD` on one of the three `GET` endpoints answers what the
+  `GET` would, without the body, as HTTP requires.
+- **Trailing slash.** A path with one `/` at its end is the same path:
+  `GET /api/products/cap/reviews/` is the listing of `cap`.
 - **Case.** Product ids and review ids are case-sensitive: `CAP` is not a
   product and `R1` is not a review.
 - **Query parameters.** Only `limit` and `page` of the listing mean anything.
@@ -122,7 +128,7 @@ Every error answer, from every endpoint, has the same shape:
 | `INVALID_JSON` | 400 | `The request body is not valid JSON.` when the body is not valid JSON; `The request body must be a JSON object.` when its top level is not an object | a body of `Content-Type: application/json` that does not parse, or that parses to an array, a string, a number, a boolean or `null` |
 | `NOT_FOUND` | 404 | `Product not found.` for an unknown product id; `Review not found.` for an unknown review id; `Endpoint not found.` for a method and path that is not in the endpoint table | the product, the review or the endpoint does not exist (a deleted review does not exist) |
 | `CONFLICT` | 409 | `This author has already reviewed this product.` | a `POST` whose author already has a review of that product |
-| `PAYLOAD_TOO_LARGE` | 413 | `The request body is larger than 100 kB.` | a body of more than 102 400 bytes |
+| `PAYLOAD_TOO_LARGE` | 413 | `The request body is larger than 100 kB.` | a body of `Content-Type: application/json` of more than 102 400 bytes |
 | `INTERNAL` | 500 | `Something went wrong on the server.` | an unexpected error |
 
 `PAYLOAD_TOO_LARGE` is the one code that does not come from the five
